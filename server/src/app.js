@@ -4,9 +4,9 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const env = require('./config/environment');
-const { API_PREFIX, HTTP_STATUS } = require('./config/constants');
+const { API_PREFIX } = require('./config/constants');
+const masterRouter = require('./routes');
 const errorHandler = require('./middleware/errorHandler');
-const ApiResponse = require('./utils/apiResponse');
 const ApiError = require('./utils/apiError');
 
 const app = express();
@@ -34,17 +34,10 @@ if (env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
-// System Health Check Endpoint
-app.get(`${API_PREFIX}/health`, (req, res) => {
-  return ApiResponse.success(res, {
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    environment: env.NODE_ENV,
-  }, 'ProFolio AI Backend System Operating Normally');
-});
+// Master API v1 Router Registration
+app.use(API_PREFIX, masterRouter);
 
-// 404 Route Handler
+// 404 Route Handler for undefined endpoints
 app.use('*', (req, res, next) => {
   next(ApiError.notFound(`Cannot find endpoint ${req.originalUrl} on this server`));
 });
