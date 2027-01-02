@@ -106,6 +106,7 @@ npm run dev:client
 
 - Day 01: Project initialization.
 - Day 02: Application architecture and dashboard navigation.
+- Day 03: MongoDB Atlas integration.
 
 ---
 
